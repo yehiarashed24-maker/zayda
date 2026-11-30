@@ -136,10 +136,19 @@ describe('ZAYDA Full-Stack MVP Backend Integration Tests', () => {
       .post('/api/auth/google')
       .send({ idToken: 'token-delivery' });
     deliveryUserId = deliveryLogin.body.data.user.id;
-    await User.findByIdAndUpdate(deliveryUserId, { role: 'delivery' });
-    deliveryToken = (
-      await request(app).post('/api/auth/google').send({ idToken: 'token-delivery' })
-    ).body.data.token;
+    await User.findByIdAndUpdate(deliveryUserId, { role: 'delivery', phone: '01099887766' });
+
+    const badCourierRes = await request(app)
+      .post('/api/auth/courier-login')
+      .send({ phone: '01099887766', courierCode: 'WRONG-CODE' });
+    assert.equal(badCourierRes.status, 401);
+
+    const courierPortalRes = await request(app)
+      .post('/api/auth/courier-login')
+      .send({ phone: '01099887766', courierCode: 'ZAYDA-DELIVERY' });
+    assert.equal(courierPortalRes.status, 200);
+    assert.equal(courierPortalRes.body.data.user.role, 'delivery');
+    deliveryToken = courierPortalRes.body.data.token;
   });
 
   it('2. Enforces merchant application approval before publishing products', async () => {

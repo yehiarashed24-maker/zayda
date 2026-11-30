@@ -546,6 +546,7 @@ export async function seedDemoData() {
   const croissantBox = savedProducts[0];
   const skincareBundle = savedProducts[1];
   const flowersBouquet = savedProducts[7];
+  const kosharyProduct = savedProducts[10];
 
   const deliveredOrder = await Order.findOneAndUpdate(
     { orderNumber: 'ZYD-DEMO-1001' },
@@ -685,6 +686,48 @@ export async function seedDemoData() {
     { upsert: true, new: true }
   );
 
+  await Order.findOneAndUpdate(
+    { orderNumber: 'ZYD-DEMO-1004' },
+    {
+      orderNumber: 'ZYD-DEMO-1004',
+      idempotencyKey: 'seed-demo-order-1004',
+      customer: customerUser._id,
+      store: mansouraStore._id,
+      items: [
+        {
+          product: kosharyProduct._id,
+          productNameSnapshot: kosharyProduct.name,
+          unitPriceSnapshot: kosharyProduct.discountedPrice,
+          originalPriceSnapshot: kosharyProduct.originalPrice,
+          quantity: 2,
+          subtotal: 110,
+        },
+      ],
+      subtotal: 110,
+      deliveryFee: 25,
+      discount: 130,
+      totalAmount: 135,
+      financials: {
+        grossOrderValue: 110,
+        commissionPercent: 15,
+        platformCommission: 16.5,
+        merchantNetEarnings: 93.5,
+        deliveryFee: 25,
+        courierCost: 15,
+        platformContributionMargin: 26.5,
+      },
+      deliveryMethod: 'DELIVERY',
+      deliveryAddress: 'شارع قناة السويس، برج النور، المنصورة',
+      customerPhone: '01011223344',
+      notes: 'طلب أكل سريع — يرجى الاتصال عند البوابة',
+      paymentMethod: 'CASH_ON_DELIVERY',
+      paymentStatus: 'PENDING',
+      orderStatus: 'OUT_FOR_DELIVERY',
+      assignedDeliveryPerson: deliveryUser._id,
+    },
+    { upsert: true, new: true }
+  );
+
   return {
     admin: adminUser.email,
     customer: customerUser.email,
@@ -692,6 +735,6 @@ export async function seedDemoData() {
     storesCount: 6,
     pendingApplications: 1,
     productsCount: savedProducts.length,
-    demoOrdersCount: 3,
+    demoOrdersCount: 4,
   };
 }

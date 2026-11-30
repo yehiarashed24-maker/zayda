@@ -33,10 +33,13 @@ export default function ProfilePage({ lang }) {
                 ? 'اختر نوع الحساب أو سجّل الدخول للوصول إلى العروض والطلبات ولوحات التحكم.'
                 : 'Choose an account or sign in to access offers, orders, and dashboards.'}
             </p>
-            <GoogleSignInButton lang={lang} />
+            <GoogleSignInButton lang={lang} demoRoles={['customer']} />
             <div className="inline-actions">
               <Link to="/merchant/apply" className="zayda-btn zayda-btn-outline full-width">
                 {isAr ? 'انضم كتاجر في ZAYDA' : 'Join ZAYDA as a Merchant'}
+              </Link>
+              <Link to="/courier" className="zayda-btn zayda-btn-outline full-width">
+                {isAr ? 'مندوب توصيل؟ افتح بوابة المندوبين' : 'Delivery Courier? Open Courier Portal'}
               </Link>
             </div>
           </div>

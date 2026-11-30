@@ -25,7 +25,7 @@ export default function ProtectedRoute({ roles, lang, children }) {
                 ? 'سجّل الدخول للوصول إلى هذه الصفحة وإدارة طلباتك.'
                 : 'Sign in to your account to access this page.'}
             </p>
-            <GoogleSignInButton lang={lang} />
+            <GoogleSignInButton lang={lang} demoRoles={roles?.length ? roles : ['customer']} />
           </div>
         </div>
       </div>

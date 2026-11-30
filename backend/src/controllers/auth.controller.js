@@ -48,6 +48,28 @@ export const demoLogin = asyncHandler(async (req, res) => {
   });
 });
 
+export const courierLogin = asyncHandler(async (req, res) => {
+  if (!env.enableDemoAuth && !process.env.COURIER_ACCESS_CODE) {
+    throw new ApiError(503, 'Courier login code is not configured');
+  }
+
+  const { phone, courierCode } = req.body;
+  if (courierCode !== env.courierAccessCode) {
+    throw new ApiError(401, 'Invalid courier phone or access code');
+  }
+
+  const user = await User.findOne({ phone, role: 'delivery', isActive: true });
+  if (!user) {
+    throw new ApiError(401, 'Invalid courier phone or access code');
+  }
+
+  const token = issueAppJwt(user);
+  return sendResponse(res, 200, 'Signed in to courier portal', {
+    token,
+    user: user.toSafeJSON(),
+  });
+});
+
 export const getMe = asyncHandler(async (req, res) => {
   const store = await Store.findOne({ owner: req.user._id }).select(
     'name category city applicationStatus isApproved isActive'

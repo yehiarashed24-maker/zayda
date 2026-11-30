@@ -2,7 +2,10 @@ const API_URL = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.PROD ? '/api' : 'http://localhost:5001/api')
 ).replace(/\/$/, '');
-const TOKEN_KEY = 'zayda_auth_token';
+const TOKEN_KEYS = {
+  user: 'zayda_auth_token',
+  courier: 'zayda_courier_token',
+};
 
 export class ApiClientError extends Error {
   constructor(message, status = 0, details = null) {
@@ -12,15 +15,16 @@ export class ApiClientError extends Error {
   }
 }
 
-export function getStoredToken() {
-  return localStorage.getItem(TOKEN_KEY) || '';
+export function getStoredToken(authScope = 'user') {
+  return localStorage.getItem(TOKEN_KEYS[authScope] || TOKEN_KEYS.user) || '';
 }
 
-export function setStoredToken(token) {
+export function setStoredToken(token, authScope = 'user') {
+  const key = TOKEN_KEYS[authScope] || TOKEN_KEYS.user;
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(key, token);
   } else {
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(key);
   }
 }
 
@@ -36,8 +40,8 @@ async function runClientDemo(path, options) {
 }
 
 export async function apiRequest(path, options = {}) {
-  const { method = 'GET', body, headers = {}, isFormData = false } = options;
-  const token = getStoredToken();
+  const { method = 'GET', body, headers = {}, isFormData = false, authScope = 'user' } = options;
+  const token = getStoredToken(authScope);
 
   if (demoNoDbDetected || token.startsWith('demo-token:')) {
     return runClientDemo(path, options);
@@ -78,8 +82,10 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (response.status === 401 && token) {
-    setStoredToken('');
-    window.dispatchEvent(new CustomEvent('zayda:auth-expired'));
+    setStoredToken('', authScope);
+    window.dispatchEvent(
+      new CustomEvent(authScope === 'courier' ? 'zayda:courier-expired' : 'zayda:auth-expired')
+    );
   }
 
   if (!response.ok) {

@@ -13,6 +13,11 @@ export const demoLoginSchema = z.object({
   role: z.enum(['customer', 'merchant', 'admin', 'delivery']),
 });
 
+export const courierLoginSchema = z.object({
+  phone: z.string().trim().min(6, 'Courier phone number is required').max(30),
+  courierCode: z.string().trim().min(3, 'Courier access code is required').max(60),
+});
+
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   phone: z.string().trim().max(30).optional(),

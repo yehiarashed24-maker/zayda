@@ -5,7 +5,29 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 const SHOW_DEMO_AUTH =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_AUTH === 'true' || !GOOGLE_CLIENT_ID;
 
-export default function GoogleSignInButton({ lang = 'ar', onSuccess }) {
+const DEMO_ROLE_BUTTONS = {
+  customer: {
+    ar: 'دخول كعميل',
+    en: 'Sign in as Customer',
+    className: 'zayda-btn zayda-btn-primary',
+  },
+  merchant: {
+    ar: 'دخول كتاجر',
+    en: 'Sign in as Merchant',
+    className: 'zayda-btn zayda-btn-terracotta',
+  },
+  admin: {
+    ar: 'دخول كإدارة',
+    en: 'Sign in as Admin',
+    className: 'zayda-btn zayda-btn-outline',
+  },
+};
+
+export default function GoogleSignInButton({
+  lang = 'ar',
+  onSuccess,
+  demoRoles = ['customer'],
+}) {
   const isAr = lang === 'ar';
   const buttonRef = useRef(null);
   const { loginWithGoogle, loginAsDemoRole } = useAuth();
@@ -93,38 +115,22 @@ export default function GoogleSignInButton({ lang = 'ar', onSuccess }) {
 
       {SHOW_DEMO_AUTH && (
         <div className="demo-role-grid">
-          <button
-            type="button"
-            className="zayda-btn zayda-btn-primary"
-            disabled={busy}
-            onClick={() => handleDemo('customer')}
-          >
-            {isAr ? 'دخول كعميل' : 'Sign in as Customer'}
-          </button>
-          <button
-            type="button"
-            className="zayda-btn zayda-btn-terracotta"
-            disabled={busy}
-            onClick={() => handleDemo('merchant')}
-          >
-            {isAr ? 'دخول كتاجر' : 'Sign in as Merchant'}
-          </button>
-          <button
-            type="button"
-            className="zayda-btn zayda-btn-outline"
-            disabled={busy}
-            onClick={() => handleDemo('delivery')}
-          >
-            {isAr ? 'دخول كمندوب توصيل' : 'Sign in as Delivery'}
-          </button>
-          <button
-            type="button"
-            className="zayda-btn zayda-btn-outline"
-            disabled={busy}
-            onClick={() => handleDemo('admin')}
-          >
-            {isAr ? 'دخول كإدارة' : 'Sign in as Admin'}
-          </button>
+          {demoRoles
+            .filter((role) => DEMO_ROLE_BUTTONS[role])
+            .map((role) => {
+              const cfg = DEMO_ROLE_BUTTONS[role];
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  className={`${cfg.className}${demoRoles.length === 1 ? ' full-width' : ''}`}
+                  disabled={busy}
+                  onClick={() => handleDemo(role)}
+                >
+                  {isAr ? cfg.ar : cfg.en}
+                </button>
+              );
+            })}
         </div>
       )}
 

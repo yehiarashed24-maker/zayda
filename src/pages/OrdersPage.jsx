@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { orderService } from '../services/order.service';
+import OrderTrackingTimeline, { getStatusLabel } from '../components/OrderTrackingTimeline';
 
 export default function OrdersPage({ lang }) {
   const isAr = lang === 'ar';
@@ -11,24 +13,44 @@ export default function OrdersPage({ lang }) {
   const [reviewComment, setReviewComment] = useState('');
   const [message, setMessage] = useState('');
 
-  const loadOrders = () => {
-    setLoading(true);
+  const loadOrders = useCallback((silent = false) => {
+    if (!silent) setLoading(true);
     orderService
       .listMyOrders()
       .then((res) => setOrders(res.data.items || []))
       .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  };
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
+  }, []);
 
   useEffect(() => {
-    loadOrders();
-  }, []);
+    loadOrders(false);
+  }, [loadOrders]);
+
+  useEffect(() => {
+    const hasActive = orders.some(
+      (o) => !['DELIVERED', 'CANCELLED', 'REJECTED'].includes(o.orderStatus)
+    );
+    const onStorage = () => loadOrders(true);
+    window.addEventListener('storage', onStorage);
+
+    if (!hasActive) {
+      return () => window.removeEventListener('storage', onStorage);
+    }
+
+    const timer = setInterval(() => loadOrders(true), 10000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [orders, loadOrders]);
 
   const handleCancel = async (orderId) => {
     try {
       await orderService.cancel(orderId);
-      setMessage(isAr ? 'تم إلغاء الطلب وإعادة المخزون.' : 'Order cancelled.');
-      loadOrders();
+      setMessage(isAr ? 'تم إلغاء الطلب وإعادة المخزون' : 'Order cancelled');
+      loadOrders(true);
     } catch (err) {
       setError(err.message);
     }
@@ -53,7 +75,24 @@ export default function OrdersPage({ lang }) {
   return (
     <div className="app-page">
       <div className="app-container">
-        <h1>{isAr ? 'طلباتي وتتبع الحالة' : 'My Orders & Tracking'}</h1>
+        <div className="page-hero-strip">
+          <div>
+            <h1>{isAr ? 'طلباتي وتتبع الحالة' : 'My Orders & Live Tracking'}</h1>
+            <p className="zayda-muted">
+              {isAr
+                ? 'تحديث مباشر لمراحل تجهيز وتوصيل طلباتك وبيانات المندوب'
+                : 'Live status timeline and courier details for your orders'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="zayda-btn zayda-btn-outline"
+            onClick={() => loadOrders(true)}
+          >
+            {isAr ? 'تحديث التتبع' : 'Refresh Status'}
+          </button>
+        </div>
+
         {message && <div className="zayda-toast">{message}</div>}
         {error && <div className="zayda-error-box">{error}</div>}
         {loading && <p className="zayda-muted">{isAr ? 'جاري التحميل...' : 'Loading orders...'}</p>}
@@ -61,6 +100,9 @@ export default function OrdersPage({ lang }) {
         {!loading && orders.length === 0 && (
           <div className="zayda-card empty-state">
             <p>{isAr ? 'لم تقم بأي طلبات بعد.' : 'You have not placed any orders yet.'}</p>
+            <Link to="/marketplace" className="zayda-btn zayda-btn-terracotta">
+              {isAr ? 'تصفح السوق' : 'Browse Marketplace'}
+            </Link>
           </div>
         )}
 
@@ -71,8 +113,10 @@ export default function OrdersPage({ lang }) {
                 <div>
                   <strong>{order.orderNumber}</strong> · {order.store?.name}
                 </div>
-                <span className="status-badge">{order.orderStatus}</span>
+                <span className="status-badge">{getStatusLabel(order.orderStatus, isAr)}</span>
               </div>
+
+              <OrderTrackingTimeline order={order} lang={lang} />
 
               <ul className="order-items-list">
                 {order.items.map((item, i) => (
@@ -83,8 +127,14 @@ export default function OrdersPage({ lang }) {
               </ul>
 
               <p className="zayda-muted">
-                {order.deliveryMethod} · {order.paymentMethod} ·{' '}
-                <strong>{order.totalAmount} EGP</strong>
+                {order.deliveryMethod === 'PICKUP'
+                  ? isAr
+                    ? 'استلام من المتجر'
+                    : 'Store Pickup'
+                  : isAr
+                  ? `توصيل إلى: ${order.deliveryAddress}`
+                  : `Deliver to: ${order.deliveryAddress}`}{' '}
+                · <strong>{order.totalAmount} EGP</strong>
               </p>
 
               <div className="inline-actions">

@@ -49,8 +49,6 @@ export default function Header({ t, lang, onToggleLang }) {
       ? { to: '/admin', label: isAr ? 'لوحة الإدارة' : 'Admin' }
       : user?.role === 'merchant'
       ? { to: '/merchant', label: isAr ? 'لوحة التاجر' : 'Merchant' }
-      : user?.role === 'delivery'
-      ? { to: '/delivery', label: isAr ? 'التوصيل' : 'Delivery' }
       : !isAuthenticated
       ? { to: '/merchant/apply', label: isAr ? 'انضم كتاجر' : 'Sell on ZAYDA' }
       : null;

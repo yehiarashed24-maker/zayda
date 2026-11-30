@@ -884,6 +884,7 @@ html[lang='en'] .closing-title {
 }
 
 @media (max-width: 960px) {
+
   .hero-grid,
   .feedback-split,
   .highlights-grid {
@@ -1599,6 +1600,7 @@ html[lang='en'] .closing-title {
 }
 
 @media (max-width: 960px) {
+
   .filter-bar,
   .detail-grid,
   .checkout-grid,
@@ -2065,6 +2067,7 @@ html[lang='en'] .closing-title {
 }
 
 @media (max-width: 820px) {
+
   .market-toolbar,
   .feedback-compact-grid,
   .feedback-compact-row {
@@ -2074,5 +2077,311 @@ html[lang='en'] .closing-title {
   .feedback-submit-row {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* ===========================
+   Customer Order Tracking Timeline
+   =========================== */
+.tracking-box {
+  background-color: #F6F7F5;
+  border: 1px solid rgba(14, 59, 46, 0.1);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracking-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.tracking-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  position: relative;
+}
+
+.tracking-step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #E2E7E4;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tracking-step.is-done .tracking-step-dot {
+  background-color: var(--olive);
+  color: var(--white);
+}
+
+.tracking-step.is-current .tracking-step-dot {
+  background-color: var(--terracotta);
+  color: var(--white);
+  box-shadow: 0 0 0 4px rgba(24, 117, 82, 0.18);
+}
+
+.tracking-step-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tracking-step.is-done .tracking-step-label,
+.tracking-step.is-current .tracking-step-label {
+  color: var(--olive);
+  font-weight: 600;
+}
+
+.tracking-status-hint {
+  font-size: 13px;
+  color: var(--olive);
+  font-weight: 500;
+}
+
+.tracking-courier-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid rgba(14, 59, 46, 0.1);
+  font-size: 13px;
+}
+
+.tracking-courier-label {
+  color: var(--muted);
+}
+
+.tracking-call-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background-color: var(--olive);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* ===========================
+   Dedicated Courier Operations Portal (/courier)
+   =========================== */
+.courier-portal-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #EEF2EF;
+}
+
+.courier-topbar {
+  background-color: #09271E;
+  color: var(--white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.courier-topbar-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.courier-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.courier-brand-pill {
+  background-color: var(--terracotta);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.courier-brand-sub {
+  font-size: 14px;
+  color: var(--butter);
+  font-weight: 500;
+}
+
+.courier-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.courier-rider-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.courier-store-link,
+.courier-lang-btn,
+.courier-logout-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.courier-logout-btn {
+  border-color: rgba(255, 190, 190, 0.45);
+  color: #FFD6D6;
+}
+
+.courier-main {
+  flex: 1;
+  padding: 36px 0 56px;
+}
+
+.courier-login-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.courier-login-card {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.courier-demo-box {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(14, 59, 46, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.courier-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.courier-stops-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.courier-stop-box {
+  background-color: #F6F7F5;
+  border: 1px solid rgba(14, 59, 46, 0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.courier-stop-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--terracotta);
+}
+
+.courier-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.courier-phone-link,
+.courier-map-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--olive);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: var(--butter);
+}
+
+.courier-order-note {
+  font-size: 13px;
+  background-color: #FDF8EE;
+  border: 1px solid rgba(181, 137, 82, 0.25);
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--black);
+}
+
+.courier-order-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid rgba(14, 59, 46, 0.1);
+}
+
+.courier-footer {
+  background-color: #09271E;
+  color: rgba(232, 239, 234, 0.8);
+  font-size: 12px;
+  padding: 12px 0;
+}
+
+.courier-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .courier-stops-grid {
+    grid-template-columns: 1fr;
   }
 }

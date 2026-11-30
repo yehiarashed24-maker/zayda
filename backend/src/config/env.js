@@ -21,6 +21,7 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   enableDemoAuth: process.env.ENABLE_DEMO_AUTH === 'true' || process.env.NODE_ENV !== 'production',
   autoSeedDemo: process.env.AUTO_SEED_DEMO === 'true',
+  courierAccessCode: process.env.COURIER_ACCESS_CODE || 'ZAYDA-DELIVERY',
   adminBootstrapEmails: (process.env.ADMIN_BOOTSTRAP_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())

@@ -1,7 +1,7 @@
 import { createInitialDemoState } from './demoData';
 import { getStoredToken, setStoredToken } from './api';
 
-const DEMO_STORAGE_KEY = 'zayda_mvp_demo_state_v1';
+const DEMO_STORAGE_KEY = 'zayda_mvp_demo_state_v2';
 
 const ROLE_USERS = {
   customer: 'demo-user-customer',
@@ -67,15 +67,17 @@ function hydrateOrder(state, order) {
   return {
     ...order,
     store,
-    customer: customer ? { _id: customer.id, name: customer.name, email: customer.email } : null,
+    customer: customer
+      ? { _id: customer.id, name: customer.name, email: customer.email, phone: customer.phone }
+      : null,
     assignedDeliveryPerson: assignedDeliveryPerson
       ? { _id: assignedDeliveryPerson.id, name: assignedDeliveryPerson.name, phone: assignedDeliveryPerson.phone }
       : null,
   };
 }
 
-function getDemoSessionUser(state) {
-  const token = getStoredToken();
+function getDemoSessionUser(state, authScope = 'user') {
+  const token = getStoredToken(authScope);
   if (!token.startsWith('demo-token:')) return null;
   const role = token.slice('demo-token:'.length);
   const targetId = ROLE_USERS[role];
@@ -152,11 +154,11 @@ function runAiChat(state, message = '') {
 }
 
 export async function handleDemoFallback(rawPath, options = {}) {
-  const { method = 'GET', body } = options;
+  const { method = 'GET', body, authScope = 'user' } = options;
   const [pathname, queryStr = ''] = rawPath.split('?');
   const params = new URLSearchParams(queryStr);
   const state = loadState();
-  const user = getDemoSessionUser(state);
+  const user = getDemoSessionUser(state, authScope);
 
   // Auth
   if (pathname === '/auth/demo-login' && method === 'POST') {
@@ -164,9 +166,23 @@ export async function handleDemoFallback(rawPath, options = {}) {
     const target = state.users.find((u) => u.id === ROLE_USERS[role]);
     if (!target) fail('Demo account not found', 404);
     const token = `demo-token:${role}`;
-    setStoredToken(token);
+    setStoredToken(token, authScope);
     const store = state.stores.find((s) => s.owner === target.id) || null;
     return ok({ token, user: target, store }, `Signed in as demo ${role}`);
+  }
+
+  if (pathname === '/auth/courier-login' && method === 'POST') {
+    const phone = String(body?.phone || '').trim();
+    const courierCode = String(body?.courierCode || '').trim();
+    const courier = state.users.find(
+      (u) => u.role === 'delivery' && u.isActive && u.phone === phone
+    );
+    if (!courier || courierCode !== 'ZAYDA-DELIVERY') {
+      fail('Invalid courier phone or access code', 401);
+    }
+    const token = 'demo-token:delivery';
+    setStoredToken(token, 'courier');
+    return ok({ token, user: courier }, 'Signed in to courier portal');
   }
 
   if (pathname === '/auth/google' && method === 'POST') {
@@ -517,8 +533,9 @@ export async function handleDemoFallback(rawPath, options = {}) {
 
   // Delivery
   if (pathname === '/delivery/orders' && method === 'GET') {
+    if (!user || user.role !== 'delivery') fail('Delivery access required', 403);
     const items = state.orders
-      .filter((o) => o.deliveryMethod === 'DELIVERY')
+      .filter((o) => o.deliveryMethod === 'DELIVERY' && o.assignedDeliveryPerson === user.id)
       .map((o) => hydrateOrder(state, o));
     return ok({ items });
   }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { translations } from './i18n/translations';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -20,9 +20,73 @@ import ProfilePage from './pages/ProfilePage';
 import MerchantApplyPage from './pages/MerchantApplyPage';
 import MerchantDashboardPage from './pages/MerchantDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
-import DeliveryDashboardPage from './pages/DeliveryDashboardPage';
+import CourierPortalPage from './pages/CourierPortalPage';
 
 const STORAGE_KEY = 'zayda_lang';
+
+function AppRoutes({ t, lang, onToggleLang, modalKey, setModalKey }) {
+  const { pathname } = useLocation();
+  const isCourierApp = pathname.startsWith('/courier') || pathname.startsWith('/delivery');
+
+  if (isCourierApp) {
+    return (
+      <Routes>
+        <Route
+          path="/courier"
+          element={<CourierPortalPage lang={lang} onToggleLang={onToggleLang} />}
+        />
+        <Route path="/delivery" element={<Navigate to="/courier" replace />} />
+        <Route path="*" element={<Navigate to="/courier" replace />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <>
+      <Header t={t} lang={lang} onToggleLang={onToggleLang} />
+      <main>
+        <Routes>
+          <Route path="/" element={<LandingPage t={t} lang={lang} />} />
+          <Route path="/marketplace" element={<MarketplacePage lang={lang} />} />
+          <Route path="/products/:id" element={<ProductDetailPage lang={lang} />} />
+          <Route path="/stores" element={<StoresPage lang={lang} />} />
+          <Route path="/stores/:id" element={<StoreDetailPage lang={lang} />} />
+          <Route path="/cart" element={<CartCheckoutPage lang={lang} />} />
+          <Route path="/profile" element={<ProfilePage lang={lang} />} />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute lang={lang}>
+                <OrdersPage lang={lang} />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/merchant/apply" element={<MerchantApplyPage lang={lang} />} />
+          <Route
+            path="/merchant"
+            element={
+              <ProtectedRoute roles={['merchant']} lang={lang}>
+                <MerchantDashboardPage lang={lang} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['admin']} lang={lang}>
+                <AdminDashboardPage lang={lang} />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <Footer t={t} onOpenModal={setModalKey} />
+      <InfoModal modalKey={modalKey} t={t} onClose={() => setModalKey(null)} />
+      <AiAssistantWidget lang={lang} />
+    </>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState(() => {
@@ -45,55 +109,13 @@ export default function App() {
       <AuthProvider>
         <LocationProvider>
           <CartProvider>
-            <Header t={t} lang={lang} onToggleLang={toggleLang} />
-          <main>
-            <Routes>
-              <Route path="/" element={<LandingPage t={t} lang={lang} />} />
-              <Route path="/marketplace" element={<MarketplacePage lang={lang} />} />
-              <Route path="/products/:id" element={<ProductDetailPage lang={lang} />} />
-              <Route path="/stores" element={<StoresPage lang={lang} />} />
-              <Route path="/stores/:id" element={<StoreDetailPage lang={lang} />} />
-              <Route path="/cart" element={<CartCheckoutPage lang={lang} />} />
-              <Route path="/profile" element={<ProfilePage lang={lang} />} />
-              <Route
-                path="/orders"
-                element={
-                  <ProtectedRoute lang={lang}>
-                    <OrdersPage lang={lang} />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/merchant/apply" element={<MerchantApplyPage lang={lang} />} />
-              <Route
-                path="/merchant"
-                element={
-                  <ProtectedRoute roles={['merchant']} lang={lang}>
-                    <MerchantDashboardPage lang={lang} />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute roles={['admin']} lang={lang}>
-                    <AdminDashboardPage lang={lang} />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/delivery"
-                element={
-                  <ProtectedRoute roles={['delivery']} lang={lang}>
-                    <DeliveryDashboardPage lang={lang} />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-          <Footer t={t} onOpenModal={setModalKey} />
-          <InfoModal modalKey={modalKey} t={t} onClose={() => setModalKey(null)} />
-          <AiAssistantWidget lang={lang} />
+            <AppRoutes
+              t={t}
+              lang={lang}
+              onToggleLang={toggleLang}
+              modalKey={modalKey}
+              setModalKey={setModalKey}
+            />
           </CartProvider>
         </LocationProvider>
       </AuthProvider>

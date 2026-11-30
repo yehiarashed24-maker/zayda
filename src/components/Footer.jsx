@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer({ t, onOpenModal }) {
   const isAr = t.switchLangLabel === 'EN';
 
@@ -12,6 +14,9 @@ export default function Footer({ t, onOpenModal }) {
           >
             {isAr ? 'الدعم الذكي (ZAYDA AI)' : 'AI Support'}
           </button>
+          <Link to="/courier" className="footer-pill" style={{ textDecoration: 'none' }}>
+            {isAr ? 'بوابة المندوبين' : 'Courier Portal'}
+          </Link>
           <button type="button" className="footer-pill" onClick={() => onOpenModal('terms')}>
             {t.footer.terms}
           </button>
