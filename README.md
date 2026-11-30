@@ -46,9 +46,9 @@ cd backend
 npm test
 ```
 
-## 4. Deploying to Vercel (Zero-Config Demo MVP or Full Production)
+## 4. Deploying to Vercel (Multi-Service Project: `app` + `backend`)
 
-This repository includes [`vercel.json`](./vercel.json) and [`api/index.js`](./api/index.js) so you can deploy directly to Vercel:
+This repository is configured with [`vercel.json`](./vercel.json) for Vercel **Services** (`app` Vite frontend at `.` and `backend` Express API at `backend/` with [`backend/index.js`](./backend/index.js)):
 
 - **Zero-Config Demo MVP (No Database or API Keys Required):**
   Push to GitHub and import into Vercel (or run `npx vercel`) with **no environment variables**. When `MONGODB_URI` is unset, `/api` signals `DEMO_NO_DB` and the frontend automatically serves the built-in 6 flagship stores, 14 Egyptian products, demo role sign-in, orders, dashboards, and AI assistant using browser `localStorage`.
