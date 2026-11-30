@@ -27,19 +27,24 @@ export default function ProfilePage({ lang }) {
       <div className="app-page">
         <div className="app-container">
           <div className="zayda-card auth-gate-card">
-            <h1>{isAr ? 'تسجيل الدخول إلى ZAYDA' : 'Sign in to ZAYDA'}</h1>
-            <p className="zayda-muted">
-              {isAr
-                ? 'اختر نوع الحساب أو سجّل الدخول للوصول إلى العروض والطلبات ولوحات التحكم.'
-                : 'Choose an account or sign in to access offers, orders, and dashboards.'}
-            </p>
+            <div className="auth-gate-head">
+              <span className="model-badge" dir="ltr">
+                ZAYDA
+              </span>
+              <h1>{isAr ? 'تسجيل الدخول' : 'Sign in to ZAYDA'}</h1>
+              <p className="zayda-muted">
+                {isAr
+                  ? 'سجّل دخولك لمتابعة طلباتك وإتمام الشراء بسهولة'
+                  : 'Sign in to place orders and track deliveries'}
+              </p>
+            </div>
             <GoogleSignInButton lang={lang} demoRoles={['customer']} />
-            <div className="inline-actions">
-              <Link to="/merchant/apply" className="zayda-btn zayda-btn-outline full-width">
-                {isAr ? 'انضم كتاجر في ZAYDA' : 'Join ZAYDA as a Merchant'}
+            <div className="auth-partner-links">
+              <Link to="/merchant/apply" className="zayda-btn zayda-btn-outline">
+                {isAr ? 'انضم كتاجر' : 'Merchant Portal'}
               </Link>
-              <Link to="/courier" className="zayda-btn zayda-btn-outline full-width">
-                {isAr ? 'مندوب توصيل؟ افتح بوابة المندوبين' : 'Delivery Courier? Open Courier Portal'}
+              <Link to="/courier" className="zayda-btn zayda-btn-outline">
+                {isAr ? 'بوابة المندوبين' : 'Courier Portal'}
               </Link>
             </div>
           </div>

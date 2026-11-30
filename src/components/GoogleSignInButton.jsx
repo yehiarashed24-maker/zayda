@@ -114,7 +114,11 @@ export default function GoogleSignInButton({
       )}
 
       {SHOW_DEMO_AUTH && (
-        <div className="demo-role-grid">
+        <div
+          className={`demo-role-grid${
+            demoRoles.filter((r) => DEMO_ROLE_BUTTONS[r]).length <= 1 ? ' is-single' : ''
+          }`}
+        >
           {demoRoles
             .filter((role) => DEMO_ROLE_BUTTONS[role])
             .map((role) => {
@@ -123,7 +127,7 @@ export default function GoogleSignInButton({
                 <button
                   key={role}
                   type="button"
-                  className={`${cfg.className}${demoRoles.length === 1 ? ' full-width' : ''}`}
+                  className={`${cfg.className} full-width`}
                   disabled={busy}
                   onClick={() => handleDemo(role)}
                 >
