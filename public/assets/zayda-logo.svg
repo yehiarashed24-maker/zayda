@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" fill="none">
+  <!-- Minimalist Botanical Tote with Value Star -->
+  <g transform="translate(8, 10)">
+    <path
+      d="M22 24V17C22 9.8 27.8 4 35 4C42.2 4 48 9.8 48 17V24"
+      stroke="#0E3B2E"
+      stroke-width="4.5"
+      stroke-linecap="round"
+    />
+    <path
+      d="M11 24H59L64 62C64.6 66.8 60.9 71 56 71H14C9.1 71 5.4 66.8 6 62L11 24Z"
+      stroke="#0E3B2E"
+      stroke-width="4.5"
+      stroke-linejoin="round"
+      fill="#F6F7F5"
+    />
+    <path
+      d="M35 35C35 43 41 47 47 47C41 47 35 51 35 59C35 51 29 47 23 47C29 47 35 43 35 35Z"
+      fill="#187552"
+    />
+    <circle cx="48" cy="36" r="3.5" fill="#43AA6F" />
+    <circle cx="22" cy="56" r="3" fill="#0E3B2E" />
+  </g>
+
+  <!-- ZAYDA Wordmark -->
+  <text
+    x="90"
+    y="56"
+    fill="#0E3B2E"
+    font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="48"
+    font-weight="800"
+    letter-spacing="2"
+  >ZAYDA</text>
+
+  <!-- Sprouting Botanical Leaves -->
+  <g transform="translate(248, 4)">
+    <path d="M12 18C12 8 22 2 30 2C30 12 22 18 12 18Z" fill="#2E8B57" />
+    <path d="M10 19C3 17 0 11 0 5C6 6 10 12 10 19Z" fill="#43AA6F" />
+  </g>
+
+  <!-- Slogan -->
+  <line x1="90" y1="77" x2="112" y2="77" stroke="#2E8B57" stroke-width="2" stroke-linecap="round" />
+  <text
+    x="120"
+    y="82"
+    fill="#52615B"
+    font-family="'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="14.5"
+    font-weight="600"
+    letter-spacing="0.4"
+  >More Value, Less Waste.</text>
+  <line x1="292" y1="77" x2="314" y2="77" stroke="#2E8B57" stroke-width="2" stroke-linecap="round" />
+</svg>
