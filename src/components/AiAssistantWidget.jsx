@@ -105,17 +105,20 @@ export default function AiAssistantWidget({ lang = 'ar' }) {
                 <div>{m.text}</div>
                 {m.products && m.products.length > 0 && (
                   <div className="ai-product-links">
-                    {m.products.slice(0, 3).map((p) => (
-                      <Link
-                        key={p.id}
-                        to={`/products/${p.id}`}
-                        className="ai-product-chip"
-                        onClick={() => setOpen(false)}
-                      >
-                        <span>{p.name}</span>
-                        <strong>{p.discountedPrice} EGP</strong>
-                      </Link>
-                    ))}
+                    {m.products.slice(0, 3).map((p) => {
+                      const pid = p.id || p._id;
+                      return (
+                        <Link
+                          key={pid}
+                          to={`/products/${pid}`}
+                          className="ai-product-chip"
+                          onClick={() => setOpen(false)}
+                        >
+                          <span>{p.name}</span>
+                          <strong>{p.discountedPrice} EGP</strong>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>

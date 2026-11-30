@@ -17,6 +17,9 @@ export default function ProductDetailPage({ lang }) {
 
   useEffect(() => {
     setLoading(true);
+    setError('');
+    setNotice('');
+    setConflict(null);
     productService
       .getById(id)
       .then((res) => setProduct(res.data.product))

@@ -56,7 +56,7 @@ function matchCity(storeCity = '', filterCity = '') {
 
 function hydrateProduct(state, product) {
   const store = state.stores.find((s) => s._id === product.storeId) || null;
-  return { ...product, store };
+  return { ...product, id: product._id, store };
 }
 
 function hydrateOrder(state, order) {
@@ -94,9 +94,41 @@ function fail(message, status = 400) {
   throw err;
 }
 
-function runAiChat(state, message = '') {
+function runAiChat(state, message = '', user = null) {
   const isAr = /[\u0600-\u06FF]/.test(message);
   const lower = message.toLowerCase();
+
+  if (/(فين|حالة|تتبع).*(أوردر|اوردر|طلب)|(أوردر|اوردر) بتاعي|my order|where is my order|order status/i.test(lower)) {
+    if (!user) {
+      return ok({
+        reply: isAr
+          ? 'لمتابعة حالة طلباتك مباشرة، سجّل الدخول أولاً من صفحة تسجيل الدخول.'
+          : 'Please sign in first to track your live order status.',
+        provider: 'zayda-demo-assistant',
+        toolsUsed: ['getCustomerOrders'],
+        products: [],
+      });
+    }
+    const myOrders = state.orders.filter((o) => o.customerId === user.id);
+    if (myOrders.length === 0) {
+      return ok({
+        reply: isAr ? 'لا توجد طلبات مسجلة في حسابك حالياً.' : 'You have no orders yet.',
+        provider: 'zayda-demo-assistant',
+        toolsUsed: ['getCustomerOrders'],
+        products: [],
+      });
+    }
+    const summary = myOrders
+      .slice(0, 3)
+      .map((o) => `• ${o.orderNumber} — ${o.orderStatus} (${o.totalAmount} EGP)`)
+      .join('\n');
+    return ok({
+      reply: isAr ? `حالة طلباتك الحالية:\n\n${summary}` : `Your recent orders:\n\n${summary}`,
+      provider: 'zayda-demo-assistant',
+      toolsUsed: ['getCustomerOrders'],
+      products: [],
+    });
+  }
 
   let cityFilter = '';
   if (/منصور|mansour/i.test(message)) cityFilter = 'المنصورة';
@@ -628,7 +660,7 @@ export async function handleDemoFallback(rawPath, options = {}) {
   }
 
   if (pathname === '/ai/chat' && method === 'POST') {
-    return runAiChat(state, body?.message || '');
+    return runAiChat(state, body?.message || '', user);
   }
 
   fail(`Demo route not found: ${pathname}`, 404);
